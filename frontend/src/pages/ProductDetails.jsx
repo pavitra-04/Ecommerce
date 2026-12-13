@@ -26,7 +26,7 @@ function ProductDetails(){
                 setError(error.message);
                 setLoading(false);
             });
-    }, ([id],BASEURL));
+    }, [id,BASEURL]);
     if(loading){
         return <div>Loading..</div>;
     }
