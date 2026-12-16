@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { authFetch } from "../utils/auth";
 import { useCart } from "../context/CartContext";
 
 function CheckoutPage() {
