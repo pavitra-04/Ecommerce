@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveTokens } from "../utils/auth";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 
 function Login() {
   const BASE = import.meta.env.VITE_DJANGO_BASE_URL;
@@ -42,6 +43,13 @@ function Login() {
           <input name="password" type="password" onChange={handleChange} value={form.password} placeholder="Password" required className="w-full p-2 border rounded"/>
           <button className="w-full bg-blue-600 text-white py-2 rounded">Login</button>
         </form>
+        <div className="my-4 flex items-center gap-2">
+          <hr className="flex-1 border-gray-300" />
+          <span className="text-xs text-gray-500">OR</span>
+          <hr className="flex-1 border-gray-300" />
+        </div>
+
+        <GoogleAuthButton setMsg={setMsg} />
         {msg && <p className="mt-3 text-sm">{msg}</p>}
         <div className="mt-4 text-sm">
           Don't have an account?{" "}

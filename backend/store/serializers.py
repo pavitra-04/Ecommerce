@@ -35,19 +35,53 @@ class UserSerializer(serializers.ModelSerializer):
         fields=['id','username','email']
 
 class RegisterSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(required=True)
     password=serializers.CharField(write_only=True)
     password2=serializers.CharField(write_only=True)
     class Meta:
             model=User
             fields=['username','email','password','password2']
 
+    def validate_email(self, value):
+        email = value.strip().lower()
+        existing_user = User.objects.filter(email__iexact=email).first()
+        if existing_user:
+            if not existing_user.is_active:
+                raise serializers.ValidationError(
+                    "This email is already registered but not verified yet. Please verify your OTP."
+                )
+            raise serializers.ValidationError("An account with this email already exists.")
+        return email
+
     def validate(self, data):
-        if data['password']!=data['password2']:
+        if data['password'] != data['password2']:
             raise serializers.ValidationError("Passwords do not match.")
         return data
+
     def create(self,validated_data):
-        username=validated_data['username']
-        email=validated_data.get('email','')
-        password=validated_data['password']
-        user=User.objects.create_user(username=username,email=email,password=password)
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password'],
+            is_active=False,
+        )
         return user
+class VerifyOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
+    otp = serializers.CharField(required=True, min_length=6, max_length=6)
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate_otp(self, value):
+        otp = value.strip()
+        if not otp.isdigit():
+            raise serializers.ValidationError("OTP must contain only digits.")
+        return otp
+
+
+class ResendOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
+
+    def validate_email(self, value):
+        return value.strip().lower()

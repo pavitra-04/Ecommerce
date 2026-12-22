@@ -4,6 +4,9 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     path('register/',views.register_view),
+    path('verify-otp/', views.verify_otp),
+    path('resend-otp/', views.resend_otp),
+    path('auth/google/',views.google_login),
     path('token/',TokenObtainPairView.as_view(),name='token_obtain_pair'),
     path('token/refresh/',TokenRefreshView.as_view(),name='token_refresh'),
     path('products/',views.get_products),
